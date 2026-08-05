@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Home — Czar's Journey</title>
+<meta name="description" content="A peaceful digital discipleship companion for Czar — discovering Jesus one step at a time.">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="index.html" data-fontsize="normal">
+
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="site-header" id="site-header"></header>
+
+<main id="main-content">
+  <div class="container">
+
+    <!-- ===================== HERO ===================== -->
+    <section class="hero fade-in">
+      <div>
+        <span class="eyebrow">Welcome</span>
+        <h1>Welcome, Czar.</h1>
+        <p style="font-size:1.15em;">
+          This journey is about discovering Jesus one step at a time.
+          There is no rush. God walks with you every day.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary btn-lg" href="my-journey.html">Continue Journey</a>
+          <a class="btn btn-ghost" href="about-jesus.html">Learn About Jesus</a>
+        </div>
+      </div>
+      <div class="illustration" aria-hidden="true">
+        <svg viewBox="0 0 300 260" width="100%" role="img" aria-label="Illustration of a gentle sunrise over calm hills">
+          <defs>
+            <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#FFD966" stop-opacity="0.5"/>
+              <stop offset="100%" stop-color="#6FA8DC" stop-opacity="0.35"/>
+            </linearGradient>
+          </defs>
+          <rect x="0" y="0" width="300" height="260" rx="24" fill="url(#skyGrad)"/>
+          <circle cx="150" cy="120" r="45" fill="#FFD966"/>
+          <path d="M0 190 Q75 150 150 185 T300 175 V260 H0 Z" fill="#93C47D" opacity="0.9"/>
+          <path d="M0 215 Q90 190 180 215 T300 205 V260 H0 Z" fill="#6FA8DC" opacity="0.5"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- ===================== PROGRESS + VERSE + ENCOURAGEMENT ===================== -->
+    <section class="card-grid">
+
+      <div class="card text-center">
+        <h2>Your Growth</h2>
+        <div id="home-tree" class="decorative"></div>
+        <p id="home-progress-text" class="mb-0">Loading your progress…</p>
+      </div>
+
+      <div class="card">
+        <h2>Verse of the Week</h2>
+        <blockquote class="verse-box" id="home-verse">Loading…</blockquote>
+      </div>
+
+      <div class="card">
+        <h2>Today's Encouragement</h2>
+        <p id="home-encouragement">Loading…</p>
+        <p id="home-note" class="small hidden"></p>
+      </div>
+
+    </section>
+
+    <section class="text-center mt-4">
+      <a class="btn btn-secondary btn-lg" href="my-journey.html">Continue Journey</a>
+    </section>
+
+  </div>
+</main>
+
+<footer class="site-footer" id="site-footer"></footer>
+
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+<script>
+  // ---- Home page: progress tree, verse of week, encouragement, discipler note ----
+  document.addEventListener("DOMContentLoaded", () => {
+    const lessons = CZAR_DATA.lessons;
+    const doneLessons = CzarStore.get("lessons_done", []);
+    czarRenderTree("home-tree", doneLessons.length, lessons.length);
+    document.getElementById("home-progress-text").textContent =
+      `${doneLessons.length} of ${lessons.length} lessons complete`;
+
+    const verse = CZAR_DATA.weeklyVerses[czarDayIndex(CZAR_DATA.weeklyVerses.length) % CZAR_DATA.weeklyVerses.length];
+    document.getElementById("home-verse").innerHTML = `“${verse.text}”<br><strong>— ${verse.ref}</strong>`;
+
+    const enc = CZAR_DATA.encouragements[czarDayIndex(CZAR_DATA.encouragements.length)];
+    document.getElementById("home-encouragement").textContent = enc;
+
+    // A note left by the discipler (set on discipler.html) appears here.
+    const note = CzarStore.get("discipler_note", "");
+    if (note && note.trim().length > 0) {
+      const noteEl = document.getElementById("home-note");
+      noteEl.textContent = "💛 A note from your discipler: " + note;
+      noteEl.classList.remove("hidden");
+    }
+  });
+</script>
+</body>
+</html>
