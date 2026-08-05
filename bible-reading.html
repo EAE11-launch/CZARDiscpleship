@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bible Reading — Czar's Journey</title>
+<meta name="description" content="A gentle four-week Bible reading plan.">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="bible-reading.html">
+
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="site-header" id="site-header"></header>
+
+<main id="main-content">
+  <div class="container">
+    <section class="text-center fade-in">
+      <span class="eyebrow">Reading Plan</span>
+      <h1 class="section-title">Bible Reading</h1>
+      <p class="section-lead">Four weeks of short readings. Read one whenever you're ready — no deadlines.</p>
+    </section>
+
+    <section class="card">
+      <div class="progress-label"><span>Weeks complete</span><span id="read-progress-count">0 of 4</span></div>
+      <div class="progress-track"><div class="progress-fill" id="read-progress-fill"></div></div>
+    </section>
+
+    <section class="stack mt-4" id="reading-list" style="gap:1.5rem;"></section>
+  </div>
+</main>
+
+<footer class="site-footer" id="site-footer"></footer>
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const plan = CZAR_DATA.readingPlan;
+  const listEl = document.getElementById("reading-list");
+
+  function getDone() { return CzarStore.get("reading_done", []); }
+
+  function render() {
+    const done = getDone();
+    listEl.innerHTML = "";
+    plan.forEach(week => {
+      const isDone = done.includes(week.id);
+      const card = document.createElement("article");
+      card.className = "card";
+      card.innerHTML = `
+        <h2>${week.week} ${isDone ? "✅" : ""}</h2>
+        <p><strong>Scripture:</strong> ${week.scripture}</p>
+        <p>${week.explanation}</p>
+        <p><strong>Reflection:</strong> ${week.reflection}</p>
+        <div class="verse-box"><strong>Prayer:</strong> ${week.prayer}</div>
+        <button type="button" class="btn ${isDone ? "btn-ghost" : "btn-secondary"}" data-week="${week.id}">
+          ${isDone ? "Marked complete — undo" : "Mark this week complete"}
+        </button>
+      `;
+      listEl.appendChild(card);
+    });
+
+    document.getElementById("read-progress-count").textContent = `${done.length} of ${plan.length}`;
+    document.getElementById("read-progress-fill").style.width = `${(done.length / plan.length) * 100}%`;
+
+    listEl.querySelectorAll("[data-week]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-week");
+        let done = getDone();
+        const already = done.includes(id);
+        done = already ? done.filter(x => x !== id) : [...done, id];
+        CzarStore.set("reading_done", done);
+        render();
+        if (!already) { czarToast("Well done reading! 📖"); }
+      });
+    });
+  }
+
+  render();
+});
+</script>
+</body>
+</html>

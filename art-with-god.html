@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Art with God — Czar's Journey</title>
+<meta name="description" content="Creative prompts to draw and imagine with God.">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="art-with-god.html">
+
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="site-header" id="site-header"></header>
+
+<main id="main-content">
+  <div class="container">
+    <section class="text-center fade-in">
+      <span class="eyebrow">Create Something Beautiful</span>
+      <h1 class="section-title">Art with God</h1>
+      <p class="section-lead">God is a Creator, and He made you creative too. Try one of these ideas.</p>
+    </section>
+
+    <section class="card-grid">
+      <div class="card"><h3>🖌️ Draw your favorite Bible story.</h3></div>
+      <div class="card"><h3>☁️ Draw what heaven might look like.</h3></div>
+      <div class="card"><h3>🌊 Draw Jesus calming the storm.</h3></div>
+      <div class="card"><h3>🌳 Draw God's creation.</h3></div>
+    </section>
+
+    <section class="card mt-4">
+      <h2>Add Your Artwork</h2>
+      <p>Choose a picture of your artwork to add it to your gallery below. It stays private on this device.</p>
+      <label for="art-upload">Choose an image</label>
+      <input type="file" id="art-upload" accept="image/*">
+      <label for="art-title">What did you draw?</label>
+      <input type="text" id="art-title" placeholder="e.g. Jesus calming the storm">
+      <button type="button" class="btn btn-primary" id="art-add">Add to Gallery</button>
+      <p id="art-status" class="small" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="mt-4">
+      <h2 class="section-title">My Gallery</h2>
+      <div class="card-grid" id="art-gallery"></div>
+      <p id="art-empty" class="text-center small">Your gallery is empty so far. Add your first piece above!</p>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer" id="site-footer"></footer>
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const gallery = document.getElementById("art-gallery");
+  const emptyMsg = document.getElementById("art-empty");
+  const fileInput = document.getElementById("art-upload");
+  const titleInput = document.getElementById("art-title");
+  const statusEl = document.getElementById("art-status");
+
+  // We store the filename + title locally (not the raw image, to keep
+  // LocalStorage light). A small thumbnail is stored as a data URL only
+  // when the image is small enough.
+  function getArt() { return CzarStore.get("art_gallery", []); }
+
+  function render() {
+    const items = getArt();
+    gallery.innerHTML = "";
+    emptyMsg.classList.toggle("hidden", items.length > 0);
+    items.forEach((item, idx) => {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `
+        ${item.thumb ? `<img src="${item.thumb}" alt="Artwork: ${item.title}" style="border-radius:var(--radius-sm); margin-bottom:0.8em;">` : ""}
+        <h3>${item.title}</h3>
+        <p class="small mb-0">File: ${item.filename}</p>
+        <button type="button" class="btn btn-ghost small" data-remove="${idx}">Remove</button>
+      `;
+      gallery.appendChild(card);
+    });
+    gallery.querySelectorAll("[data-remove]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const items = getArt();
+        items.splice(Number(btn.getAttribute("data-remove")), 1);
+        CzarStore.set("art_gallery", items);
+        render();
+      });
+    });
+  }
+
+  document.getElementById("art-add").addEventListener("click", () => {
+    const file = fileInput.files && fileInput.files[0];
+    const title = titleInput.value.trim() || "Untitled artwork";
+    if (!file) {
+      statusEl.textContent = "Please choose an image first.";
+      return;
+    }
+    const items = getArt();
+    const entry = { filename: file.name, title, thumb: null };
+
+    const finish = () => {
+      items.push(entry);
+      CzarStore.set("art_gallery", items);
+      render();
+      statusEl.textContent = "Added to your gallery! 🎨";
+      fileInput.value = "";
+      titleInput.value = "";
+      czarConfetti();
+    };
+
+    // Only create a thumbnail if the image is reasonably small,
+    // to respect LocalStorage's size limits.
+    if (file.size < 500000) {
+      const reader = new FileReader();
+      reader.onload = e => { entry.thumb = e.target.result; finish(); };
+      reader.onerror = finish;
+      reader.readAsDataURL(file);
+    } else {
+      finish();
+    }
+  });
+
+  render();
+});
+</script>
+</body>
+</html>

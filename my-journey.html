@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Journey — Czar's Journey</title>
+<meta name="description" content="A timeline of five gentle lessons about God's love.">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="my-journey.html">
+
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="site-header" id="site-header"></header>
+
+<main id="main-content">
+  <div class="container">
+    <section class="text-center fade-in">
+      <span class="eyebrow">Step by Step</span>
+      <h1 class="section-title">My Journey</h1>
+      <p class="section-lead">Five lessons, at your own pace. Check off each one when you finish.</p>
+    </section>
+
+    <section class="card text-center">
+      <div id="journey-tree" class="decorative"></div>
+      <div class="progress-label">
+        <span>Your progress</span>
+        <span id="journey-progress-count">0 of 5</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="journey-progress-fill"></div></div>
+    </section>
+
+    <section>
+      <div class="timeline mt-4" id="journey-timeline"></div>
+    </section>
+
+    <p class="text-center small">Your progress is saved automatically on this device.</p>
+  </div>
+</main>
+
+<footer class="site-footer" id="site-footer"></footer>
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  // Built-in lessons plus any lessons added by the discipler (see discipler.html)
+  const lessons = CZAR_DATA.lessons.concat(CzarStore.get("custom_lessons", []));
+  const timelineEl = document.getElementById("journey-timeline");
+
+  function getDone() { return CzarStore.get("lessons_done", []); }
+
+  function render() {
+    const done = getDone();
+    timelineEl.innerHTML = "";
+    lessons.forEach(lesson => {
+      const isDone = done.includes(lesson.id);
+      const item = document.createElement("div");
+      item.className = "timeline-item card" + (isDone ? " complete" : "");
+      item.innerHTML = `
+        <div class="timeline-dot" aria-hidden="true">${isDone ? "✓" : lesson.icon}</div>
+        <h3>${lesson.title}</h3>
+        <p>${lesson.summary}</p>
+        <div class="verse-box">${lesson.verse}</div>
+        <button type="button" class="btn ${isDone ? "btn-ghost" : "btn-secondary"}" data-lesson="${lesson.id}">
+          ${isDone ? "Completed — mark as not done" : "I finished this lesson"}
+        </button>
+      `;
+      timelineEl.appendChild(item);
+    });
+
+    document.getElementById("journey-progress-count").textContent = `${done.length} of ${lessons.length}`;
+    document.getElementById("journey-progress-fill").style.width = `${(done.length / lessons.length) * 100}%`;
+    czarRenderTree("journey-tree", done.length, lessons.length);
+
+    timelineEl.querySelectorAll("[data-lesson]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-lesson");
+        let done = getDone();
+        const wasComplete = done.includes(id);
+        if (wasComplete) {
+          done = done.filter(x => x !== id);
+        } else {
+          done.push(id);
+        }
+        CzarStore.set("lessons_done", done);
+        render();
+        if (!wasComplete) {
+          czarToast("Great job! Lesson complete. 🌱");
+          czarConfetti();
+        }
+      });
+    });
+  }
+
+  render();
+});
+</script>
+</body>
+</html>

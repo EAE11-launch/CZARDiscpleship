@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Armor of God — Czar's Journey</title>
+<meta name="description" content="Click each piece of the armor of God to learn what it means.">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="armor-of-god.html">
+
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="site-header" id="site-header"></header>
+
+<main id="main-content">
+  <div class="container">
+    <section class="text-center fade-in">
+      <span class="eyebrow">Standing Strong</span>
+      <h1 class="section-title">Armor of God</h1>
+      <p class="section-lead">God gives us "armor" to help us stay strong. Click each piece to learn what it means.</p>
+      <div class="verse-box" style="max-width:520px;margin-inline:auto;">"Put on the full armor of God, so that you can take your stand against the devil's schemes." — Ephesians 6:11, NIV</div>
+    </section>
+
+    <section class="card-grid mt-4" id="armor-grid"></section>
+
+    <section class="card mt-4 hidden" id="armor-detail">
+      <h2 id="armor-detail-title"></h2>
+      <p id="armor-detail-text"></p>
+      <p class="small mb-0" id="armor-detail-verse"></p>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer" id="site-footer"></footer>
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const grid = document.getElementById("armor-grid");
+  const detail = document.getElementById("armor-detail");
+
+  CZAR_DATA.armor.forEach(piece => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "card card-interactive text-center";
+    btn.style.border = "none";
+    btn.style.width = "100%";
+    btn.innerHTML = `<div style="font-size:2.5rem;" aria-hidden="true">${piece.icon}</div><h3>${piece.name}</h3>`;
+    btn.addEventListener("click", () => {
+      document.getElementById("armor-detail-title").textContent = piece.icon + " " + piece.name;
+      document.getElementById("armor-detail-text").textContent = piece.explain;
+      document.getElementById("armor-detail-verse").textContent = piece.verse;
+      detail.classList.remove("hidden");
+      detail.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+    grid.appendChild(btn);
+  });
+});
+</script>
+</body>
+</html>

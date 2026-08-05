@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For My Discipler — Czar's Journey</title>
+<meta name="description" content="A private area for Czar's discipler to add content and encouragement.">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="discipler.html">
+
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="site-header" id="site-header"></header>
+
+<main id="main-content">
+  <div class="container">
+    <section class="text-center fade-in">
+      <span class="eyebrow">Behind the Scenes</span>
+      <h1 class="section-title">For My Discipler</h1>
+      <p class="section-lead">A private space to add lessons, notes, and mark progress with Czar.</p>
+      <p class="locked-note">
+        Note: this password is stored in the website's code for simple, casual privacy —
+        it is <strong>not</strong> real security. Don't use it to protect anything sensitive.
+      </p>
+    </section>
+
+    <!-- ===================== LOGIN ===================== -->
+    <section class="card" id="login-panel" style="max-width:420px; margin-inline:auto;">
+      <h2>Enter Password</h2>
+      <label for="password-input">Password</label>
+      <input type="password" id="password-input" autocomplete="off">
+      <button type="button" class="btn btn-primary" id="login-btn">Enter</button>
+      <p id="login-status" class="small" role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- ===================== ADMIN PANEL (hidden until unlocked) ===================== -->
+    <section class="hidden stack" id="admin-panel" style="gap:2rem;">
+
+      <div class="card">
+        <h2>💛 Encouragement Note for Czar's Home Page</h2>
+        <p class="small">This message appears on Czar's Home page the next time he visits.</p>
+        <label for="note-input">Note</label>
+        <textarea id="note-input" placeholder="e.g. Great job finishing Lesson 3 today, Czar!"></textarea>
+        <button type="button" class="btn btn-secondary" id="note-save">Save Note</button>
+        <button type="button" class="btn btn-ghost" id="note-clear">Clear Note</button>
+        <p id="note-status" class="small" role="status" aria-live="polite"></p>
+      </div>
+
+      <div class="card">
+        <h2>✅ In-Person Sessions</h2>
+        <p class="small">Log completed in-person discipleship sessions.</p>
+        <div class="row">
+          <input type="date" id="session-date" style="flex:1; margin-bottom:0;">
+          <input type="text" id="session-note" placeholder="What did you cover?" style="flex:2; margin-bottom:0;">
+          <button type="button" class="btn btn-secondary" id="session-add">Log Session</button>
+        </div>
+        <div class="stack mt-3" id="session-list" style="gap:0.5em;"></div>
+      </div>
+
+      <div class="card">
+        <h2>📚 Add a New Lesson</h2>
+        <p class="small">New lessons appear at the end of Czar's "My Journey" timeline.</p>
+        <label for="lesson-title">Lesson Title</label>
+        <input type="text" id="lesson-title" placeholder="e.g. Lesson 6: God Hears My Prayers">
+        <label for="lesson-summary">Short Summary (1-3 sentences)</label>
+        <textarea id="lesson-summary" placeholder="Keep it short and simple."></textarea>
+        <label for="lesson-verse">Verse</label>
+        <input type="text" id="lesson-verse" placeholder="e.g. \"...\" — Reference">
+        <button type="button" class="btn btn-secondary" id="lesson-add">Add Lesson</button>
+        <div class="stack mt-3" id="lesson-list" style="gap:0.5em;"></div>
+      </div>
+
+      <div class="card">
+        <h2>📔 Add a Reflection Journal Question</h2>
+        <p class="small">New questions appear in Czar's journal question list.</p>
+        <div class="row">
+          <input type="text" id="reflection-input" placeholder="e.g. What made you smile today?" style="flex:1; margin-bottom:0;">
+          <button type="button" class="btn btn-secondary" id="reflection-add">Add Question</button>
+        </div>
+        <div class="stack mt-3" id="reflection-list" style="gap:0.5em;"></div>
+      </div>
+
+      <div class="card">
+        <h2>💬 Czar's Questions &amp; Journal (read-only view)</h2>
+        <p class="small">A quick look at what Czar has shared, so you can prepare for your next visit.</p>
+        <div class="stack" id="review-list" style="gap:0.8em;"></div>
+      </div>
+
+      <button type="button" class="btn btn-ghost" id="logout-btn">Log Out</button>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer" id="site-footer"></footer>
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+<script>
+/* ============================================================
+   DISCIPLER ADMIN PANEL
+   Casual-privacy password only — change CZAR_ADMIN_PASSWORD below.
+   All discipler-added content is layered on top of js/data.js
+   using LocalStorage, under these keys:
+     czar_discipler_note        (string)
+     czar_inperson_sessions     (array of {date, note})
+     czar_custom_lessons        (array of {id, title, summary, verse})
+     czar_custom_reflections    (array of strings)
+   Other pages (index.html, my-journey.html, reflection-journal.html)
+   read these keys and merge them with the built-in content.
+   To add more discipler-editable content in the future, add a new
+   LocalStorage key here, a form section above, and a matching
+   "merge" step on the page that displays it.
+   ============================================================ */
+const CZAR_ADMIN_PASSWORD = "grace123";
+
+document.addEventListener("DOMContentLoaded", () => {
+  const loginPanel = document.getElementById("login-panel");
+  const adminPanel = document.getElementById("admin-panel");
+  const statusEl = document.getElementById("login-status");
+
+  function unlock() {
+    loginPanel.classList.add("hidden");
+    adminPanel.classList.remove("hidden");
+    renderAll();
+  }
+
+  document.getElementById("login-btn").addEventListener("click", () => {
+    const val = document.getElementById("password-input").value;
+    if (val === CZAR_ADMIN_PASSWORD) {
+      unlock();
+    } else {
+      statusEl.textContent = "That password isn't right. Please try again.";
+    }
+  });
+  document.getElementById("password-input").addEventListener("keydown", e => {
+    if (e.key === "Enter") document.getElementById("login-btn").click();
+  });
+  document.getElementById("logout-btn").addEventListener("click", () => {
+    adminPanel.classList.add("hidden");
+    loginPanel.classList.remove("hidden");
+    document.getElementById("password-input").value = "";
+  });
+
+  /* ---- Encouragement note ---- */
+  document.getElementById("note-input").value = CzarStore.get("discipler_note", "");
+  document.getElementById("note-save").addEventListener("click", () => {
+    CzarStore.set("discipler_note", document.getElementById("note-input").value.trim());
+    document.getElementById("note-status").textContent = "Saved! Czar will see this on Home.";
+  });
+  document.getElementById("note-clear").addEventListener("click", () => {
+    document.getElementById("note-input").value = "";
+    CzarStore.set("discipler_note", "");
+    document.getElementById("note-status").textContent = "Note cleared.";
+  });
+
+  /* ---- In-person sessions ---- */
+  function renderSessions() {
+    const sessions = CzarStore.get("inperson_sessions", []);
+    const list = document.getElementById("session-list");
+    list.innerHTML = sessions.length === 0 ? '<p class="small mb-0">No sessions logged yet.</p>' : "";
+    sessions.slice().reverse().forEach((s, i) => {
+      const realIdx = sessions.length - 1 - i;
+      const row = document.createElement("div");
+      row.className = "row";
+      row.innerHTML = `<span style="flex:1;"><strong>${s.date}</strong> — ${s.note || "(no notes)"}</span>
+        <button type="button" class="btn btn-ghost small" data-del-session="${realIdx}">Remove</button>`;
+      list.appendChild(row);
+    });
+    list.querySelectorAll("[data-del-session]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const sessions = CzarStore.get("inperson_sessions", []);
+        sessions.splice(Number(btn.getAttribute("data-del-session")), 1);
+        CzarStore.set("inperson_sessions", sessions);
+        renderSessions();
+      });
+    });
+  }
+  document.getElementById("session-add").addEventListener("click", () => {
+    const date = document.getElementById("session-date").value;
+    const note = document.getElementById("session-note").value.trim();
+    if (!date) return;
+    const sessions = CzarStore.get("inperson_sessions", []);
+    sessions.push({ date, note });
+    CzarStore.set("inperson_sessions", sessions);
+    document.getElementById("session-note").value = "";
+    renderSessions();
+  });
+
+  /* ---- Custom lessons ---- */
+  function renderLessons() {
+    const lessons = CzarStore.get("custom_lessons", []);
+    const list = document.getElementById("lesson-list");
+    list.innerHTML = lessons.length === 0 ? '<p class="small mb-0">No custom lessons added yet.</p>' : "";
+    lessons.forEach((l, idx) => {
+      const row = document.createElement("div");
+      row.className = "row";
+      row.innerHTML = `<span style="flex:1;">${l.title}</span>
+        <button type="button" class="btn btn-ghost small" data-del-lesson="${idx}">Remove</button>`;
+      list.appendChild(row);
+    });
+    list.querySelectorAll("[data-del-lesson]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const lessons = CzarStore.get("custom_lessons", []);
+        lessons.splice(Number(btn.getAttribute("data-del-lesson")), 1);
+        CzarStore.set("custom_lessons", lessons);
+        renderLessons();
+      });
+    });
+  }
+  document.getElementById("lesson-add").addEventListener("click", () => {
+    const title = document.getElementById("lesson-title").value.trim();
+    const summary = document.getElementById("lesson-summary").value.trim();
+    const verse = document.getElementById("lesson-verse").value.trim();
+    if (!title) return;
+    const lessons = CzarStore.get("custom_lessons", []);
+    lessons.push({ id: "custom_" + Date.now(), title, summary, verse, icon: "📚" });
+    CzarStore.set("custom_lessons", lessons);
+    document.getElementById("lesson-title").value = "";
+    document.getElementById("lesson-summary").value = "";
+    document.getElementById("lesson-verse").value = "";
+    renderLessons();
+  });
+
+  /* ---- Custom reflection questions ---- */
+  function renderReflections() {
+    const qs = CzarStore.get("custom_reflections", []);
+    const list = document.getElementById("reflection-list");
+    list.innerHTML = qs.length === 0 ? '<p class="small mb-0">No custom questions added yet.</p>' : "";
+    qs.forEach((q, idx) => {
+      const row = document.createElement("div");
+      row.className = "row";
+      row.innerHTML = `<span style="flex:1;">${q}</span>
+        <button type="button" class="btn btn-ghost small" data-del-reflection="${idx}">Remove</button>`;
+      list.appendChild(row);
+    });
+    list.querySelectorAll("[data-del-reflection]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const qs = CzarStore.get("custom_reflections", []);
+        qs.splice(Number(btn.getAttribute("data-del-reflection")), 1);
+        CzarStore.set("custom_reflections", qs);
+        renderReflections();
+      });
+    });
+  }
+  document.getElementById("reflection-add").addEventListener("click", () => {
+    const val = document.getElementById("reflection-input").value.trim();
+    if (!val) return;
+    const qs = CzarStore.get("custom_reflections", []);
+    qs.push(val);
+    CzarStore.set("custom_reflections", qs);
+    document.getElementById("reflection-input").value = "";
+    renderReflections();
+  });
+
+  /* ---- Read-only review of Czar's questions & journal ---- */
+  function renderReview() {
+    const list = document.getElementById("review-list");
+    const questions = CzarStore.get("discipler_questions", []);
+    const journal = CzarStore.get("journal_entries", []);
+    list.innerHTML = "";
+    if (questions.length === 0 && journal.length === 0) {
+      list.innerHTML = '<p class="small mb-0">Czar hasn\'t shared anything yet.</p>';
+      return;
+    }
+    questions.slice().reverse().forEach(q => {
+      const div = document.createElement("div");
+      div.className = "card";
+      div.innerHTML = `<p class="small mb-0"><strong>${q.date} — Question for Discipler</strong></p>
+        ${q.question ? `<p class="mb-0">Q: ${q.question}</p>` : ""}
+        ${q.thoughts ? `<p class="mb-0">Thoughts: ${q.thoughts}</p>` : ""}
+        ${q.prayer ? `<p class="mb-0">Prayer: ${q.prayer}</p>` : ""}`;
+      list.appendChild(div);
+    });
+    journal.slice().reverse().forEach(j => {
+      const div = document.createElement("div");
+      div.className = "card";
+      div.innerHTML = `<p class="small mb-0"><strong>${j.date} — Journal</strong></p>
+        <p class="mb-0">${j.question}</p>
+        <p class="mb-0">${j.thoughts}</p>`;
+      list.appendChild(div);
+    });
+  }
+
+  function renderAll() {
+    renderSessions();
+    renderLessons();
+    renderReflections();
+    renderReview();
+  }
+});
+</script>
+</body>
+</html>

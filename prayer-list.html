@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Prayer List — Czar's Journey</title>
+<meta name="description" content="A simple checklist for the people you want to pray for.">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="prayer-list.html">
+
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="site-header" id="site-header"></header>
+
+<main id="main-content">
+  <div class="container">
+    <section class="text-center fade-in">
+      <span class="eyebrow">People I Care About</span>
+      <h1 class="section-title">My Prayer List</h1>
+      <p class="section-lead">Add names under each group. Check them off after you pray.</p>
+    </section>
+
+    <section class="card-grid mt-4" id="prayer-list-groups"></section>
+  </div>
+</main>
+
+<footer class="site-footer" id="site-footer"></footer>
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const groups = [
+    { id: "friends", label: "Friends", icon: "👫" },
+    { id: "family", label: "Family", icon: "👪" },
+    { id: "school", label: "School", icon: "🏫" },
+    { id: "church", label: "Church", icon: "⛪" }
+  ];
+  const grid = document.getElementById("prayer-list-groups");
+
+  function getList(groupId) { return CzarStore.get("prayer_list_" + groupId, []); }
+  function setList(groupId, list) { CzarStore.set("prayer_list_" + groupId, list); }
+
+  groups.forEach(group => {
+    const card = document.createElement("article");
+    card.className = "card";
+    card.innerHTML = `
+      <h2>${group.icon} ${group.label}</h2>
+      <div class="stack" id="list-${group.id}" style="gap:0.5em;"></div>
+      <div class="row mt-2">
+        <input type="text" id="input-${group.id}" placeholder="Add a name..." style="flex:1; margin-bottom:0;">
+        <button type="button" class="btn btn-secondary" data-add="${group.id}">Add</button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+
+  function renderGroup(groupId) {
+    const listEl = document.getElementById("list-" + groupId);
+    const items = getList(groupId);
+    listEl.innerHTML = "";
+    if (items.length === 0) {
+      listEl.innerHTML = `<p class="small mb-0">No names yet.</p>`;
+      return;
+    }
+    items.forEach((item, idx) => {
+      const row = document.createElement("label");
+      row.className = "row";
+      row.style.background = "var(--color-bg)";
+      row.style.padding = "0.6em 0.9em";
+      row.style.borderRadius = "var(--radius-sm)";
+      row.innerHTML = `
+        <input type="checkbox" style="width:auto; margin:0;" ${item.done ? "checked" : ""} data-check="${groupId}:${idx}">
+        <span style="flex:1; ${item.done ? "text-decoration:line-through; opacity:0.6;" : ""}">${item.name}</span>
+        <button type="button" class="btn btn-ghost small" data-del="${groupId}:${idx}" aria-label="Remove ${item.name}">✕</button>
+      `;
+      listEl.appendChild(row);
+    });
+  }
+
+  function renderAll() { groups.forEach(g => renderGroup(g.id)); }
+
+  grid.addEventListener("click", e => {
+    const addId = e.target.getAttribute("data-add");
+    if (addId) {
+      const input = document.getElementById("input-" + addId);
+      const name = input.value.trim();
+      if (!name) return;
+      const items = getList(addId);
+      items.push({ name, done: false });
+      setList(addId, items);
+      input.value = "";
+      renderGroup(addId);
+    }
+    const delKey = e.target.getAttribute("data-del");
+    if (delKey) {
+      const [groupId, idx] = delKey.split(":");
+      const items = getList(groupId);
+      items.splice(Number(idx), 1);
+      setList(groupId, items);
+      renderGroup(groupId);
+    }
+  });
+
+  grid.addEventListener("change", e => {
+    const checkKey = e.target.getAttribute("data-check");
+    if (checkKey) {
+      const [groupId, idx] = checkKey.split(":");
+      const items = getList(groupId);
+      items[Number(idx)].done = e.target.checked;
+      setList(groupId, items);
+      renderGroup(groupId);
+    }
+  });
+
+  renderAll();
+});
+</script>
+</body>
+</html>

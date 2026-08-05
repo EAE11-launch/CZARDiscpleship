@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Memory Verses — Czar's Journey</title>
+<meta name="description" content="Flip the cards to reveal Bible verses to memorize.">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="memory-verses.html">
+
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="site-header" id="site-header"></header>
+
+<main id="main-content">
+  <div class="container">
+    <section class="text-center fade-in">
+      <span class="eyebrow">Hide It In Your Heart</span>
+      <h1 class="section-title">Memory Verses</h1>
+      <p class="section-lead">Tap a card to reveal the verse. Read it a few times, then mark it memorized.</p>
+    </section>
+
+    <section class="card text-center">
+      <div class="progress-label"><span>Verses memorized</span><span id="verse-progress-count">0 of 8</span></div>
+      <div class="progress-track"><div class="progress-fill" id="verse-progress-fill"></div></div>
+    </section>
+
+    <section class="card-grid mt-4" id="flashcard-grid"></section>
+  </div>
+</main>
+
+<footer class="site-footer" id="site-footer"></footer>
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const verses = CZAR_DATA.memoryVerses;
+  const grid = document.getElementById("flashcard-grid");
+
+  function getDone() { return CzarStore.get("verses_memorized", []); }
+
+  function render() {
+    const done = getDone();
+    grid.innerHTML = "";
+    verses.forEach((v, i) => {
+      const isDone = done.includes(v.ref);
+      const wrap = document.createElement("div");
+      wrap.className = "stack";
+      wrap.innerHTML = `
+        <div class="flashcard" tabindex="0" role="button" aria-label="Flashcard for ${v.ref}. Press enter to flip." data-idx="${i}">
+          <div class="flashcard-inner">
+            <div class="flashcard-face flashcard-front">
+              <h3 style="color:#fff;">${v.ref}</h3>
+              <p style="color:#fff;">Tap to reveal</p>
+            </div>
+            <div class="flashcard-face flashcard-back">
+              <p class="mb-0">"${v.text}"</p>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="btn ${isDone ? "btn-ghost" : "btn-accent"}" data-ref="${v.ref}">
+          ${isDone ? "✅ Memorized" : "I memorized this"}
+        </button>
+      `;
+      grid.appendChild(wrap);
+    });
+
+    document.getElementById("verse-progress-count").textContent = `${done.length} of ${verses.length}`;
+    document.getElementById("verse-progress-fill").style.width = `${(done.length / verses.length) * 100}%`;
+
+    grid.querySelectorAll(".flashcard").forEach(card => {
+      const flip = () => card.classList.toggle("flipped");
+      card.addEventListener("click", flip);
+      card.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); }
+      });
+    });
+
+    grid.querySelectorAll("[data-ref]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const ref = btn.getAttribute("data-ref");
+        let done = getDone();
+        const already = done.includes(ref);
+        done = already ? done.filter(x => x !== ref) : [...done, ref];
+        CzarStore.set("verses_memorized", done);
+        render();
+        if (!already) { czarToast("Wonderful memory work! 🗂️"); }
+      });
+    });
+  }
+
+  render();
+});
+</script>
+</body>
+</html>

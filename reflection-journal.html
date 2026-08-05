@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reflection Journal — Czar's Journey</title>
+<meta name="description" content="A simple, private journal for your thoughts.">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="reflection-journal.html">
+
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="site-header" id="site-header"></header>
+
+<main id="main-content">
+  <div class="container">
+    <section class="text-center fade-in">
+      <span class="eyebrow">Just You and God</span>
+      <h1 class="section-title">Reflection Journal</h1>
+      <p class="section-lead">Write down your thoughts. No one grades this — it's just for you.</p>
+    </section>
+
+    <section class="card">
+      <form id="journal-form">
+        <label for="journal-date">Today's Date</label>
+        <input type="date" id="journal-date">
+
+        <label for="journal-question">Question to think about</label>
+        <select id="journal-question">
+          <option>What made you feel close to God today?</option>
+          <option>What is something you're thankful for?</option>
+          <option>What is something on your mind right now?</option>
+          <option>How did you show kindness today?</option>
+          <option>What would you like to ask God?</option>
+        </select>
+
+        <label for="journal-thoughts">My Thoughts</label>
+        <textarea id="journal-thoughts" placeholder="Write as much or as little as you'd like..."></textarea>
+
+        <button type="submit" class="btn btn-primary">Save Entry</button>
+      </form>
+      <p id="journal-status" class="small" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="mt-4">
+      <h2 class="section-title">My Past Entries</h2>
+      <div class="stack" id="journal-list" style="gap:1rem;"></div>
+      <p id="journal-empty" class="text-center small">No entries yet. Your first one will appear here.</p>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer" id="site-footer"></footer>
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const form = document.getElementById("journal-form");
+  const dateInput = document.getElementById("journal-date");
+  const listEl = document.getElementById("journal-list");
+  const emptyMsg = document.getElementById("journal-empty");
+  const statusEl = document.getElementById("journal-status");
+
+  dateInput.valueAsDate = new Date();
+
+  // Add any extra reflection questions the discipler has written (see discipler.html)
+  const customQuestions = CzarStore.get("custom_reflections", []);
+  const questionSelect = document.getElementById("journal-question");
+  customQuestions.forEach(q => {
+    const opt = document.createElement("option");
+    opt.textContent = q;
+    questionSelect.appendChild(opt);
+  });
+
+  function getEntries() { return CzarStore.get("journal_entries", []); }
+
+  function render() {
+    const entries = getEntries().slice().reverse();
+    listEl.innerHTML = "";
+    emptyMsg.classList.toggle("hidden", entries.length > 0);
+    entries.forEach((entry, idxFromEnd) => {
+      const realIdx = getEntries().length - 1 - idxFromEnd;
+      const card = document.createElement("article");
+      card.className = "card";
+      card.innerHTML = `
+        <p class="small mb-0"><strong>${entry.date}</strong></p>
+        <h3>${entry.question}</h3>
+        <p>${entry.thoughts.replace(/</g, "&lt;")}</p>
+        <button type="button" class="btn btn-ghost small" data-remove="${realIdx}">Delete entry</button>
+      `;
+      listEl.appendChild(card);
+    });
+    listEl.querySelectorAll("[data-remove]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const entries = getEntries();
+        entries.splice(Number(btn.getAttribute("data-remove")), 1);
+        CzarStore.set("journal_entries", entries);
+        render();
+      });
+    });
+  }
+
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    const thoughts = document.getElementById("journal-thoughts").value.trim();
+    if (!thoughts) {
+      statusEl.textContent = "Please write a little before saving.";
+      return;
+    }
+    const entries = getEntries();
+    entries.push({
+      date: dateInput.value || new Date().toISOString().slice(0, 10),
+      question: document.getElementById("journal-question").value,
+      thoughts
+    });
+    CzarStore.set("journal_entries", entries);
+    document.getElementById("journal-thoughts").value = "";
+    statusEl.textContent = "Saved! Thank you for sharing your heart. 💛";
+    render();
+  });
+
+  render();
+});
+</script>
+</body>
+</html>

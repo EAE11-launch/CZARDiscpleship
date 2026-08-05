@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Questions for My Discipler — Czar's Journey</title>
+<meta name="description" content="Write questions, thoughts, and prayer requests to share with your discipler.">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="questions.html">
+
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="site-header" id="site-header"></header>
+
+<main id="main-content">
+  <div class="container">
+    <section class="text-center fade-in">
+      <span class="eyebrow">Let's Talk</span>
+      <h1 class="section-title">Questions for My Discipler</h1>
+      <p class="section-lead">Any question is a good question. Write it here to talk about together.</p>
+    </section>
+
+    <section class="card">
+      <form id="question-form">
+        <label for="q-question">My Question</label>
+        <textarea id="q-question" placeholder="What would you like to ask?"></textarea>
+
+        <label for="q-thoughts">My Thoughts</label>
+        <textarea id="q-thoughts" placeholder="Anything else you're thinking about..."></textarea>
+
+        <label for="q-prayer">Prayer Request</label>
+        <textarea id="q-prayer" placeholder="Something I'd like prayer for..."></textarea>
+
+        <div class="row">
+          <button type="submit" class="btn btn-primary">Save</button>
+          <button type="button" class="btn btn-ghost" id="print-btn">Print / Save as PDF</button>
+        </div>
+      </form>
+      <p id="q-status" class="small" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="mt-4 no-print">
+      <h2 class="section-title">My Saved Entries</h2>
+      <div class="stack" id="q-list" style="gap:1rem;"></div>
+      <p id="q-empty" class="text-center small">Nothing saved yet.</p>
+    </section>
+
+    <!-- Printable view -->
+    <section class="card mt-4" id="print-view" style="display:none;">
+      <h2>For My Discipler</h2>
+      <p><strong>Question:</strong> <span id="print-question"></span></p>
+      <p><strong>Thoughts:</strong> <span id="print-thoughts"></span></p>
+      <p><strong>Prayer Request:</strong> <span id="print-prayer"></span></p>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer" id="site-footer"></footer>
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const form = document.getElementById("question-form");
+  const listEl = document.getElementById("q-list");
+  const emptyMsg = document.getElementById("q-empty");
+  const statusEl = document.getElementById("q-status");
+
+  function getEntries() { return CzarStore.get("discipler_questions", []); }
+
+  function render() {
+    const entries = getEntries();
+    listEl.innerHTML = "";
+    emptyMsg.classList.toggle("hidden", entries.length > 0);
+    entries.slice().reverse().forEach((entry, i) => {
+      const realIdx = entries.length - 1 - i;
+      const card = document.createElement("article");
+      card.className = "card";
+      card.innerHTML = `
+        <p class="small mb-0"><strong>${entry.date}</strong></p>
+        ${entry.question ? `<p><strong>Question:</strong> ${entry.question}</p>` : ""}
+        ${entry.thoughts ? `<p><strong>Thoughts:</strong> ${entry.thoughts}</p>` : ""}
+        ${entry.prayer ? `<p><strong>Prayer Request:</strong> ${entry.prayer}</p>` : ""}
+        <button type="button" class="btn btn-ghost small" data-remove="${realIdx}">Delete</button>
+      `;
+      listEl.appendChild(card);
+    });
+    listEl.querySelectorAll("[data-remove]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const entries = getEntries();
+        entries.splice(Number(btn.getAttribute("data-remove")), 1);
+        CzarStore.set("discipler_questions", entries);
+        render();
+      });
+    });
+  }
+
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    const question = document.getElementById("q-question").value.trim();
+    const thoughts = document.getElementById("q-thoughts").value.trim();
+    const prayer = document.getElementById("q-prayer").value.trim();
+    if (!question && !thoughts && !prayer) {
+      statusEl.textContent = "Please write something before saving.";
+      return;
+    }
+    const entries = getEntries();
+    entries.push({ date: new Date().toISOString().slice(0, 10), question, thoughts, prayer });
+    CzarStore.set("discipler_questions", entries);
+    statusEl.textContent = "Saved! You can share this with your discipler anytime. 💬";
+    render();
+  });
+
+  document.getElementById("print-btn").addEventListener("click", () => {
+    document.getElementById("print-question").textContent = document.getElementById("q-question").value || "—";
+    document.getElementById("print-thoughts").textContent = document.getElementById("q-thoughts").value || "—";
+    document.getElementById("print-prayer").textContent = document.getElementById("q-prayer").value || "—";
+    document.getElementById("print-view").style.display = "block";
+    window.print();
+  });
+
+  render();
+});
+</script>
+</body>
+</html>

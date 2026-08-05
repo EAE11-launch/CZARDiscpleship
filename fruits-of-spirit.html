@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fruits of the Spirit — Czar's Journey</title>
+<meta name="description" content="Nine qualities the Holy Spirit grows in us.">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="fruits-of-spirit.html">
+
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="site-header" id="site-header"></header>
+
+<main id="main-content">
+  <div class="container">
+    <section class="text-center fade-in">
+      <span class="eyebrow">Growing Like Jesus</span>
+      <h1 class="section-title">Fruits of the Spirit</h1>
+      <p class="section-lead">Tap a card to learn about each one. These are qualities God grows in us over time.</p>
+    </section>
+
+    <section class="card-grid mt-4" id="fruits-grid"></section>
+  </div>
+</main>
+
+<footer class="site-footer" id="site-footer"></footer>
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const grid = document.getElementById("fruits-grid");
+  CZAR_DATA.fruits.forEach(fruit => {
+    const card = document.createElement("article");
+    card.className = "card card-interactive";
+    card.tabIndex = 0;
+    card.setAttribute("role", "button");
+    card.setAttribute("aria-expanded", "false");
+    card.setAttribute("aria-label", "Learn about " + fruit.name);
+    card.innerHTML = `
+      <h2 class="text-center">${fruit.icon} ${fruit.name}</h2>
+      <div class="fruit-details hidden">
+        <p>${fruit.def}</p>
+        <div class="verse-box">${fruit.verse}</div>
+        <p><strong>Example:</strong> ${fruit.example}</p>
+      </div>
+      <p class="text-center small fruit-hint">Tap to learn more</p>
+    `;
+    function toggle() {
+      const details = card.querySelector(".fruit-details");
+      const hint = card.querySelector(".fruit-hint");
+      const open = details.classList.toggle("hidden") === false;
+      card.setAttribute("aria-expanded", String(open));
+      hint.textContent = open ? "Tap to close" : "Tap to learn more";
+    }
+    card.addEventListener("click", toggle);
+    card.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }
+    });
+    grid.appendChild(card);
+  });
+});
+</script>
+</body>
+</html>

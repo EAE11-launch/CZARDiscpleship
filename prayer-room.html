@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prayer Room — Czar's Journey</title>
+<meta name="description" content="A calm place for simple, guided prayers.">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="prayer-room.html">
+
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="site-header" id="site-header"></header>
+
+<main id="main-content">
+  <div class="container">
+    <section class="text-center fade-in">
+      <span class="eyebrow">A Quiet Place</span>
+      <h1 class="section-title">Prayer Room</h1>
+      <p class="section-lead">God always wants to hear from you. Choose how you feel, and pray along.</p>
+    </section>
+
+    <section class="illustration center decorative" aria-hidden="true">
+      <svg width="220" height="140" viewBox="0 0 220 140">
+        <ellipse cx="110" cy="70" rx="100" ry="60" fill="var(--color-primary)" opacity="0.12"/>
+        <circle cx="60" cy="55" r="18" fill="var(--color-accent)" opacity="0.6"/>
+        <circle cx="150" cy="40" r="12" fill="var(--color-secondary)" opacity="0.6"/>
+        <circle cx="110" cy="80" r="26" fill="var(--color-primary)" opacity="0.5"/>
+      </svg>
+    </section>
+
+    <section class="card-grid" id="prayer-buttons"></section>
+
+    <section class="card hidden" id="prayer-display">
+      <h2 id="prayer-title"></h2>
+      <p id="prayer-text" style="font-size:1.15em;"></p>
+      <button type="button" class="btn btn-ghost" id="prayer-close">Close</button>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer" id="site-footer"></footer>
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const prayers = CZAR_DATA.prayers;
+  const btnGrid = document.getElementById("prayer-buttons");
+  const display = document.getElementById("prayer-display");
+  const titleEl = document.getElementById("prayer-title");
+  const textEl = document.getElementById("prayer-text");
+
+  Object.keys(prayers).forEach(key => {
+    const p = prayers[key];
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn btn-primary btn-lg";
+    btn.innerHTML = `<span aria-hidden="true">${p.icon}</span> ${p.title}`;
+    btn.addEventListener("click", () => {
+      titleEl.textContent = p.icon + " " + p.title;
+      textEl.textContent = p.text;
+      display.classList.remove("hidden");
+      display.scrollIntoView({ behavior: "smooth", block: "center" });
+      titleEl.focus();
+    });
+    const wrap = document.createElement("div");
+    wrap.className = "card text-center";
+    wrap.appendChild(btn);
+    btnGrid.appendChild(wrap);
+  });
+
+  document.getElementById("prayer-close").addEventListener("click", () => {
+    display.classList.add("hidden");
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Encouragement — Czar's Journey</title>
+<meta name="description" content="A gentle, encouraging Bible verse whenever you need one.">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="encouragement.html">
+
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="site-header" id="site-header"></header>
+
+<main id="main-content">
+  <div class="container">
+    <section class="text-center fade-in">
+      <span class="eyebrow">A Little Reminder</span>
+      <h1 class="section-title">Encouragement</h1>
+      <p class="section-lead">Whenever you need a gentle reminder of God's love, come here.</p>
+    </section>
+
+    <section class="card text-center">
+      <div class="illustration center decorative" aria-hidden="true">
+        <svg width="180" height="120" viewBox="0 0 180 120">
+          <circle cx="90" cy="60" r="50" fill="var(--color-accent)" opacity="0.3"/>
+          <circle cx="90" cy="60" r="30" fill="var(--color-accent)" opacity="0.6"/>
+        </svg>
+      </div>
+      <blockquote class="verse-box" id="enc-verse" style="font-size:1.2em;">Tap the button below for a verse.</blockquote>
+      <button type="button" class="btn btn-primary btn-lg" id="enc-btn">Give Me Encouragement</button>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer" id="site-footer"></footer>
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const verseEl = document.getElementById("enc-verse");
+  const verses = CZAR_DATA.weeklyVerses;
+  let lastIndex = -1;
+  document.getElementById("enc-btn").addEventListener("click", () => {
+    let idx;
+    do { idx = Math.floor(Math.random() * verses.length); } while (idx === lastIndex && verses.length > 1);
+    lastIndex = idx;
+    const v = verses[idx];
+    verseEl.innerHTML = `“${v.text}”<br><strong>— ${v.ref}</strong>`;
+  });
+});
+</script>
+</body>
+</html>

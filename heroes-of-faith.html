@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Heroes of Faith — Czar's Journey</title>
+<meta name="description" content="Stories of people in the Bible who trusted God.">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="heroes-of-faith.html">
+
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="site-header" id="site-header"></header>
+
+<main id="main-content">
+  <div class="container">
+    <section class="text-center fade-in">
+      <span class="eyebrow">Real People, Real Faith</span>
+      <h1 class="section-title">Heroes of Faith</h1>
+      <p class="section-lead">These people were not perfect. God used them anyway.</p>
+    </section>
+
+    <section class="card-grid mt-4" id="heroes-grid"></section>
+  </div>
+</main>
+
+<footer class="site-footer" id="site-footer"></footer>
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const grid = document.getElementById("heroes-grid");
+  CZAR_DATA.heroes.forEach(hero => {
+    const card = document.createElement("article");
+    card.className = "card";
+    card.innerHTML = `
+      <h2 class="text-center">${hero.icon} ${hero.name}</h2>
+      <p>${hero.story}</p>
+      <p><strong>Lesson:</strong> ${hero.lesson}</p>
+      <p class="small mb-0"><strong>Read more:</strong> ${hero.verse}</p>
+    `;
+    grid.appendChild(card);
+  });
+});
+</script>
+</body>
+</html>
